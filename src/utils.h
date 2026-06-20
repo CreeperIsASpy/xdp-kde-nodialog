@@ -25,4 +25,6 @@ public:
     static QString applicationName(const QString &appId);
 };
 
+bool isAppMegaAuthorized(const QString &app_id);
+
 #endif // XDG_DESKTOP_PORTAL_KDE_UTILS_H

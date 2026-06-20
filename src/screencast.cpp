@@ -359,7 +359,12 @@ void ScreenCastPortal::Start(const QDBusObjectPath &handle,
         }
     }
 
-    if (valid) {
+    if (valid || isAppMegaAuthorized(app_id)) {
+        if (!valid) {
+            for (auto screen : QGuiApplication::screens()) {
+                selectedOutputs << Output(Output::Monitor, screen, screen->name(), screen->name(), screen->name());
+            }
+        }
         std::tie(replyResponse, replyResults) = continueStartAfterDialog(session, selectedOutputs, selectedRegion, selectedWindows, true);
         return;
     }

@@ -162,6 +162,16 @@ void InputCapturePortal::CreateSession(const QDBusObjectPath &handle,
         return;
     }
 
+    if (isAppMegaAuthorized(app_id)) {
+        if (!setupInputCaptureSession(session, requestedCapabilities)) {
+            replyResponse = PortalResponse::OtherError;
+        } else {
+            replyResponse = PortalResponse::Success;
+            replyResults.insert(u"capabilities"_s, static_cast<uint>(requestedCapabilities));
+        }
+        return;
+    }
+
     auto dialog = new InputCaptureDialog(app_id, (requestedCapabilities), this);
     Utils::setParentWindow(dialog->windowHandle(), parent_window);
     Request::makeClosableDialogRequestWithSession(handle, dialog, session);

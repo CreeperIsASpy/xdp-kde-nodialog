@@ -5,11 +5,15 @@
  */
 
 #include "utils.h"
+#include "permission_store.h"
 
 #include "waylandintegration.h"
 
 #include <KWindowSystem>
 
+#include <QDBusConnection>
+#include <QDBusVariant>
+#include <QDebug>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QString>
@@ -64,4 +68,32 @@ QString Utils::applicationName(const QString &appId)
     }
 
     return applicationName;
+}
+
+using namespace Qt::StringLiterals;
+
+bool isAppMegaAuthorized(const QString &app_id)
+{
+    qDBusRegisterMetaType<AppIdPermissionsMap>();
+    OrgFreedesktopImplPortalPermissionStoreInterface permissionStore(u"org.freedesktop.impl.portal.PermissionStore"_s,
+                                                                     u"/org/freedesktop/impl/portal/PermissionStore"_s,
+                                                                     QDBusConnection::sessionBus());
+    permissionStore.setTimeout(1000);
+    QDBusVariant data;
+    auto reply = permissionStore.Lookup(u"kde-authorized"_s, u"remote-desktop"_s, data);
+    if (reply.isValid()) {
+        auto appIdPermissions = reply.value();
+
+        if (appIdPermissions.contains(app_id)) {
+            auto permissions = appIdPermissions.value(app_id);
+            if (permissions.contains("yes"_L1)) {
+                return true;
+            }
+        }
+
+        if (app_id.isEmpty() && !appIdPermissions.isEmpty()) {
+            return true;
+        }
+    }
+    return false;
 }
